@@ -1,0 +1,75 @@
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import { connectDB } from './config/db.js';
+import resumeRoutes from './routes/resumeRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import trackingRoutes from './routes/trackingRoutes.js';
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Enable CORS with support for frontend port 3000
+app.use(cors({
+  origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
+  methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+// Request body parser middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Serve API Status
+app.get('/api/status', (req, res) => {
+  res.json({
+    status: 'online',
+    timestamp: new Date(),
+    databaseFallback: !process.env.MONGODB_URI
+  });
+});
+
+// Register Routers
+app.use('/api/auth', authRoutes);
+app.use('/api/tracking', trackingRoutes);
+app.use('/api/resumes', resumeRoutes);
+
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Serve frontend static assets in production
+if (process.env.NODE_ENV === 'production') {
+  const clientDistPath = path.join(__dirname, '../../frontend/dist');
+  app.use(express.static(clientDistPath));
+
+  app.get('*', (req, res) => {
+    res.sendFile(path.resolve(clientDistPath, 'index.html'));
+  });
+}
+
+// Global Error Handler Middleware
+app.use((err, req, res, next) => {
+  console.error('🔥 Global Server Error:', err.message);
+  res.status(err.status || 500).json({
+    error: err.message || 'Internal Server Error'
+  });
+});
+
+// Connect database and start server
+const startServer = async () => {
+  await connectDB();
+  
+  app.listen(PORT, () => {
+    console.log(`🚀 AI Resume Analyzer API running at http://localhost:${PORT}`);
+    console.log(`✨ Mode: ${process.env.NODE_ENV || 'development'}`);
+  });
+};
+
+startServer().catch(err => {
+  console.error('❌ Failed to start server:', err);
+});
