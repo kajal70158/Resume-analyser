@@ -7,8 +7,7 @@ const serverlessHandler = serverless(app);
 
 export const handler = async (event, context) => {
   if (!dbConnected) {
-    await connectDB();
-    dbConnected = true;
+    dbConnected = await connectDB();
   }
   return serverlessHandler(event, context);
 };

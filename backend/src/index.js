@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { connectDB } from './config/db.js';
+import { connectDB, getDbStatus } from './config/db.js';
 import resumeRoutes from './routes/resumeRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import trackingRoutes from './routes/trackingRoutes.js';
@@ -27,7 +27,8 @@ app.get('/api/status', (req, res) => {
   res.json({
     status: 'online',
     timestamp: new Date(),
-    databaseFallback: !process.env.MONGODB_URI
+    mongoConnected: getDbStatus(),
+    databaseFallback: !getDbStatus()
   });
 });
 
