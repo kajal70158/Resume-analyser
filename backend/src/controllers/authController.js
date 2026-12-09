@@ -9,7 +9,9 @@ const JWT_SECRET = process.env.JWT_SECRET || 'fallback_resume_analyzer_secret_ke
 
 export const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const name = req.body.name?.trim();
+    const email = req.body.email?.trim().toLowerCase();
+    const password = req.body.password;
 
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Please enter all fields (name, email, password)' });
@@ -61,7 +63,8 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = req.body.email?.trim().toLowerCase();
+    const password = req.body.password;
 
     if (!email || !password) {
       return res.status(400).json({ error: 'Please provide email and password' });

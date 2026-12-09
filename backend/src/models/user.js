@@ -1,8 +1,12 @@
 import mongoose from 'mongoose';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 import { getDbStatus } from '../config/db.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Define Mongoose Schema
 const userSchema = new mongoose.Schema({
@@ -14,7 +18,7 @@ const userSchema = new mongoose.Schema({
 });
 
 // File-based database configuration for fallback
-const LOCAL_DB_DIR = path.join(process.cwd(), 'data');
+const LOCAL_DB_DIR = path.resolve(__dirname, '../../data');
 const LOCAL_USERS_PATH = path.join(LOCAL_DB_DIR, 'users.json');
 
 const ensureUsersFileExists = () => {
