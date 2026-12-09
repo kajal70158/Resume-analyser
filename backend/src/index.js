@@ -39,8 +39,10 @@ app.use('/api/resumes', resumeRoutes);
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// import.meta.url is undefined when bundled to CommonJS (e.g. in Netlify Functions)
+const __dirname = import.meta.url
+  ? path.dirname(fileURLToPath(import.meta.url))
+  : process.cwd();
 
 // Serve frontend static assets in production
 if (process.env.NODE_ENV === 'production') {
