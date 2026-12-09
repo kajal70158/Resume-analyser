@@ -20,7 +20,8 @@ const userSchema = new mongoose.Schema({
 });
 
 // File-based database configuration for fallback
-const LOCAL_DB_DIR = path.resolve(__dirname, '../../data');
+const IS_SERVERLESS = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const LOCAL_DB_DIR = IS_SERVERLESS ? '/tmp/data' : path.resolve(__dirname, '../../data');
 const LOCAL_USERS_PATH = path.join(LOCAL_DB_DIR, 'users.json');
 
 const ensureUsersFileExists = () => {
