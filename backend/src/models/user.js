@@ -5,8 +5,10 @@ import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 import { getDbStatus } from '../config/db.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// import.meta.url is undefined when bundled to CommonJS (e.g. in Netlify Functions)
+const __dirname = import.meta.url
+  ? path.dirname(fileURLToPath(import.meta.url))
+  : process.cwd();
 
 // Define Mongoose Schema
 const userSchema = new mongoose.Schema({
