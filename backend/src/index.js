@@ -60,7 +60,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Connect database and start server
+// Connect database and start server (only when running standalone, not in Netlify Functions)
 const startServer = async () => {
   await connectDB();
   
@@ -70,6 +70,10 @@ const startServer = async () => {
   });
 };
 
-startServer().catch(err => {
-  console.error('❌ Failed to start server:', err);
-});
+if (!process.env.NETLIFY && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  startServer().catch(err => {
+    console.error('❌ Failed to start server:', err);
+  });
+}
+
+export default app;
